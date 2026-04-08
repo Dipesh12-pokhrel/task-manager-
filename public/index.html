@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Manager</title>
+  <style>
+    :root {
+      --bg: #e8f4fc;
+      --surface: #ffffff;
+      --accent: #5eb8e8;
+      --accent-dark: #3a9fd4;
+      --text: #1a2d3d;
+      --muted: #5a7285;
+      --shadow: 0 8px 24px rgba(46, 120, 168, 0.12);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(165deg, #dbeef9 0%, #f5fbff 45%, #e8f4fc 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3rem;
+    }
+
+    header {
+      text-align: center;
+      padding: 1.5rem 0 2rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.75rem, 4vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    header p {
+      margin: 0.5rem 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.75rem;
+      border: 1px solid rgba(94, 184, 232, 0.25);
+    }
+
+    .panel h2 {
+      margin: 0 0 1rem;
+      font-size: 1.1rem;
+      color: var(--accent-dark);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .form-grid .full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid rgba(58, 159, 212, 0.35);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fafdff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(94, 184, 232, 0.25);
+    }
+
+    textarea {
+      min-height: 72px;
+      resize: vertical;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      padding: 0.6rem 1.1rem;
+      transition: transform 0.1s, box-shadow 0.15s, background 0.15s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button[type="submit"] {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(58, 159, 212, 0.35);
+    }
+
+    button[type="submit"]:hover {
+      box-shadow: 0 6px 18px rgba(58, 159, 212, 0.45);
+    }
+
+    .btn-secondary {
+      background: #eef6fb;
+      color: var(--text);
+      border: 1px solid rgba(58, 159, 212, 0.3);
+    }
+
+    .btn-secondary:hover {
+      background: #e4f1fa;
+    }
+
+    .btn-danger {
+      background: #fde8e8;
+      color: #b42318;
+      border: 1px solid #f5c4c4;
+    }
+
+    .btn-danger:hover {
+      background: #fcd4d4;
+    }
+
+    .tasks-grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 560px) {
+      .tasks-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 900px) {
+      .tasks-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .task-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.1rem 1.2rem;
+      border: 1px solid rgba(94, 184, 232, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .task-card h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.35;
+    }
+
+    .task-card .desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .badge.completed {
+      background: #d1fae5;
+      color: #047857;
+    }
+
+    .badge.pending {
+      background: #ffedd5;
+      color: #c2410c;
+    }
+
+    .due {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.25rem;
+    }
+
+    .card-actions button {
+      padding: 0.45rem 0.85rem;
+      font-size: 0.82rem;
+    }
+
+    .edit-form {
+      margin-top: 0.5rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed rgba(58, 159, 212, 0.35);
+    }
+
+    .edit-form .form-grid {
+      margin-bottom: 0.65rem;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 2rem;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .error-banner {
+      background: #fef2f2;
+      color: #b42318;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Task Manager</h1>
+      <p>Organize work with a simple REST-backed board</p>
+    </header>
+
+    <div id="error-banner" class="error-banner" role="alert"></div>
+
+    <section class="panel" aria-labelledby="add-heading">
+      <h2 id="add-heading">Add a task</h2>
+      <form id="add-form">
+        <div class="form-grid">
+          <div class="full">
+            <label for="title">Title</label>
+            <input id="title" name="title" type="text" required placeholder="What needs to be done?" />
+          </div>
+          <div class="full">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" placeholder="Optional details"></textarea>
+          </div>
+          <div>
+            <label for="due_date">Due date</label>
+            <input id="due_date" name="due_date" type="date" />
+          </div>
+          <div class="actions full" style="align-self: end">
+            <button type="submit">Add task</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section aria-labelledby="list-heading">
+      <h2 id="list-heading" class="visually-hidden" style="position:absolute;left:-9999px">Your tasks</h2>
+      <div id="tasks-container" class="tasks-grid"></div>
+    </section>
+  </div>
+
+  <script>
+    const API = 'http://localhost:3000';
+
+    const container = document.getElementById('tasks-container');
+    const addForm = document.getElementById('add-form');
+    const errorBanner = document.getElementById('error-banner');
+
+    function showError(msg) {
+      errorBanner.textContent = msg;
+      errorBanner.classList.add('visible');
+      setTimeout(() => errorBanner.classList.remove('visible'), 5000);
+    }
+
+    async function fetchJSON(url, options = {}) {
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(options.headers || {}),
+        },
+      });
+      let data = null;
+      try {
+        data = await res.json();
+      } catch (_) {
+        data = null;
+      }
+      if (!res.ok) {
+        const msg = data?.error || res.statusText || 'Request failed';
+        throw new Error(msg);
+      }
+      return data;
+    }
+
+    function statusBadge(status) {
+      const s = (status || 'pending').toLowerCase();
+      const cls = s === 'completed' ? 'completed' : 'pending';
+      const label = s === 'completed' ? 'Completed' : 'Pending';
+      return `<span class="badge ${cls}">${label}</span>`;
+    }
+
+    function formatDue(d) {
+      if (!d) return 'No due date';
+      try {
+        return new Date(d + 'T12:00:00').toLocaleDateString(undefined, {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+        });
+      } catch {
+        return d;
+      }
+    }
+
+    function renderTasks(tasks) {
+      if (!tasks.length) {
+        container.innerHTML = '<p class="empty">No tasks yet. Add one above.</p>';
+        return;
+      }
+      container.innerHTML = tasks
+        .map(
+          (t) => `
+        <article class="task-card" data-id="${t.id}">
+          <h3>${escapeHtml(t.title)}</h3>
+          <p class="desc">${escapeHtml(t.description || '—')}</p>
+          <div class="task-meta">
+            ${statusBadge(t.status)}
+            <span class="due">Due: ${formatDue(t.due_date)}</span>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn-secondary" data-action="edit">Edit</button>
+            <button type="button" class="btn-danger" data-action="delete">Delete</button>
+          </div>
+          <div class="edit-form" hidden data-edit-panel></div>
+        </article>
+      `
+        )
+        .join('');
+
+      container.querySelectorAll('.task-card').forEach((card) => {
+        const id = Number(card.dataset.id);
+        card.querySelector('[data-action="edit"]').addEventListener('click', () => toggleEdit(card, id, tasks));
+        card.querySelector('[data-action="delete"]').addEventListener('click', () => deleteTask(id));
+      });
+    }
+
+    function escapeHtml(s) {
+      const div = document.createElement('div');
+      div.textContent = s;
+      return div.innerHTML;
+    }
+
+    function escapeAttr(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;');
+    }
+
+    function toggleEdit(card, id, tasks) {
+      const panel = card.querySelector('[data-edit-panel]');
+      const task = tasks.find((x) => x.id === id);
+      if (!task) return;
+
+      const isOpen = !panel.hidden;
+      if (isOpen) {
+        panel.hidden = true;
+        panel.innerHTML = '';
+        return;
+      }
+
+      panel.hidden = false;
+      panel.innerHTML = `
+        <form data-edit-form>
+          <div class="form-grid">
+            <div class="full">
+              <label>Title</label>
+              <input name="title" type="text" required value="${escapeAttr(task.title)}" />
+            </div>
+            <div class="full">
+              <label>Description</label>
+              <textarea name="description">${escapeHtml(task.description || '')}</textarea>
+            </div>
+            <div>
+              <label>Status</label>
+              <select name="status">
+                <option value="pending" ${task.status === 'pending' ? 'selected' : ''}>Pending</option>
+                <option value="completed" ${task.status === 'completed' ? 'selected' : ''}>Completed</option>
+              </select>
+            </div>
+            <div>
+              <label>Due date</label>
+              <input name="due_date" type="date" value="${task.due_date || ''}" />
+            </div>
+            <div class="actions full">
+              <button type="submit" class="btn-secondary">Save</button>
+              <button type="button" class="btn-secondary" data-cancel>Cancel</button>
+            </div>
+          </div>
+        </form>
+      `;
+
+      const form = panel.querySelector('[data-edit-form]');
+      form.querySelector('[data-cancel]').addEventListener('click', () => {
+        panel.hidden = true;
+        panel.innerHTML = '';
+      });
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const body = {
+          title: fd.get('title'),
+          description: fd.get('description') || '',
+          status: fd.get('status'),
+          due_date: fd.get('due_date') || null,
+        };
+        try {
+          await fetchJSON(`${API}/tasks/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(body),
+          });
+          panel.hidden = true;
+          panel.innerHTML = '';
+          await loadTasks();
+        } catch (err) {
+          showError(err.message);
+        }
+      });
+    }
+
+    async function loadTasks() {
+      try {
+        const tasks = await fetchJSON(`${API}/tasks`);
+        renderTasks(tasks);
+      } catch (err) {
+        showError(err.message);
+        container.innerHTML = '<p class="empty">Could not load tasks. Is the API running?</p>';
+      }
+    }
+
+    async function deleteTask(id) {
+      if (!confirm('Delete this task?')) return;
+      try {
+        await fetchJSON(`${API}/tasks/${id}`, { method: 'DELETE' });
+        await loadTasks();
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    addForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('title').value.trim();
+      const description = document.getElementById('description').value;
+      const due_date = document.getElementById('due_date').value || null;
+      if (!title) {
+        showError('Title is required');
+        return;
+      }
+      try {
+        await fetchJSON(`${API}/tasks`, {
+          method: 'POST',
+          body: JSON.stringify({ title, description, due_date }),
+        });
+        addForm.reset();
+        await loadTasks();
+      } catch (err) {
+        showError(err.message);
+      }
+    });
+
+    loadTasks();
+  </script>
+</body>
+</html>
